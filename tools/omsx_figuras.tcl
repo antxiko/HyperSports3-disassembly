@@ -9,7 +9,7 @@
 #
 # La prueba sale de work/prueba.txt, como en tools/omsx_vram.tcl.
 
-set ::RAIZ {C:/Users/Antxiko/Documents/DES_ASM/HYPERSPORTS3_DISAM}
+set ::RAIZ {C:/Users/Antxiko/Documents/DES_ASM/desensamblados/HYPERSPORTS3_DISAM}
 set ::PRUEBA 0
 if {[file exists $::RAIZ/work/prueba.txt]} {
     set f [open $::RAIZ/work/prueba.txt r]

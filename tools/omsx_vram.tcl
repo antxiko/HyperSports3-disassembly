@@ -42,7 +42,7 @@
 #   "C:/Program Files/openMSX/openmsx.exe" -machine Philips_VG_8020 \
 #       -cart hypersports3.rom -script tools/omsx_vram.tcl
 
-set ::RAIZ {C:/Users/Antxiko/Documents/DES_ASM/HYPERSPORTS3_DISAM}
+set ::RAIZ {C:/Users/Antxiko/Documents/DES_ASM/desensamblados/HYPERSPORTS3_DISAM}
 
 # --- que prueba se fuerza ---------------------------------------------------
 set ::PRUEBA 0

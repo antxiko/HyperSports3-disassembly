@@ -20,7 +20,7 @@
 #
 # Sale en work/montaje-N.txt.
 
-set ::RAIZ {C:/Users/Antxiko/Documents/DES_ASM/HYPERSPORTS3_DISAM}
+set ::RAIZ {C:/Users/Antxiko/Documents/DES_ASM/desensamblados/HYPERSPORTS3_DISAM}
 
 set ::PRUEBA 0
 set ::ruta_prueba $::RAIZ/work/prueba.txt
