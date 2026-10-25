@@ -83,3 +83,30 @@ instrucción del cartucho llama, y que **no son datos**: son una rutina. Divide
 HL entre 32 sin perder por arriba, llevándose a A los tres bits que se salen.
 Y eso es exactamente lo que hace a mano el reparto de la dirección de la
 piedra del curling. Está ahí, entera, y nadie la usa.
+
+## Código compartido con otros cartuchos de Konami
+
+Este desensamblado se ha comparado, instrucción por instrucción, con
+todos los demás de Konami de la serie. Cuenta un bloque cuando las
+mismas instrucciones, al menos seis desde una etiqueta hasta su `ret`
+o su salto sin condición, están en los dos cartuchos; las direcciones
+no se miran, porque cambian de un cartucho a otro. De los otros 57,
+**54** tienen al menos un bloque en común con este; estos son los
+que más comparten:
+
+| Cartucho | Bloques | Instrucciones | Por ejemplo (aquí = allí) |
+|---|---:|---:|---|
+| [Yie Ar Kung-Fu II](https://antxiko.github.io/YieArKungFu2-disassembly/es/) | 25 | 284 | `teclado_del_jugador_1` (0x44D4) = `lee_las_filas_7_y_8_del_teclado` |
+| [The Goonies](https://antxiko.github.io/Goonies-disassembly/es/) | 24 | 294 | `descomprime_a_vram` (0x4442) = `guion_rle` |
+| [Knightmare](https://antxiko.github.io/Knightmare-disassembly/es/) | 24 | 256 | `manejador_de_interrupcion` (0x4019) = `cada_cuadro` |
+| [Konami’s Soccer](https://antxiko.github.io/KonamisSoccer-disassembly/es/) | 23 | 232 | `pinta_guion_de_tiles` (0x4415) = `escribe_un_rotulo` |
+| [Konami's Ping Pong](https://antxiko.github.io/KonamisPingPong-disassembly/es/) | 21 | 243 | `teclado_del_jugador_1` (0x44D4) = `lee_teclado_1` |
+| [Pippols](https://antxiko.github.io/Pippols-disassembly/es/) | 20 | 229 | `mandato_de_pista_larga` (0x4D13) = `PISTA_MANDOS` |
+| [Hyper Rally](https://antxiko.github.io/HyperRally-disassembly/es/) | 19 | 191 | `manejador_de_interrupcion` (0x4019) = `INT` |
+| [Nemesis / Gradius](https://antxiko.github.io/Nemesis-disassembly/es/) | 19 | 207 | `descomprime_a_vram` (0x4442) = `descomprime_con_destino` |
+| [Road Fighter](https://antxiko.github.io/RoadFighter-disassembly/es/) | 19 | 215 | `descomprime_a_vram` (0x4442) = `descomprime_con_destino_dentro` |
+| [King's Valley](https://antxiko.github.io/KingsValley-disassembly/es/) | 17 | 237 | `mandato_de_pista_larga` (0x4D13) = `procesa_comando_de_control` |
+
+La matriz entera, los 58 cartuchos entre sí, está en
+[Las rutinas](https://antxiko.github.io/MSX-disassembly-database/es/LAS-RUTINAS.html) de la base de datos de la
+serie, con el método y el programa que la mide.

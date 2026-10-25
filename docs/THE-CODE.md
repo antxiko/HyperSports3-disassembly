@@ -83,3 +83,30 @@ divides HL by 32 without losing anything off the top, taking into A the three
 bits that fall off. Which is exactly what the curling stone's address
 arithmetic does by hand a few lines below. It is there, complete, and nobody
 uses it.
+
+## Code shared with other Konami cartridges
+
+This disassembly has been compared, instruction by instruction, with
+every other Konami one in the series. A block counts when the same
+instructions, at least six of them from a label to its `ret` or its
+unconditional jump, are in both cartridges; the addresses are left
+aside, because they change from one cartridge to the next. Of the
+other 57, **54** have at least one block in common with this one;
+these are the ones that share the most:
+
+| Cartridge | Blocks | Instructions | For example (here = there) |
+|---|---:|---:|---|
+| [Yie Ar Kung-Fu II](https://antxiko.github.io/YieArKungFu2-disassembly/) | 25 | 284 | `teclado_del_jugador_1` (0x44D4) = `lee_las_filas_7_y_8_del_teclado` |
+| [The Goonies](https://antxiko.github.io/Goonies-disassembly/) | 24 | 294 | `descomprime_a_vram` (0x4442) = `guion_rle` |
+| [Knightmare](https://antxiko.github.io/Knightmare-disassembly/) | 24 | 256 | `manejador_de_interrupcion` (0x4019) = `cada_cuadro` |
+| [Konami’s Soccer](https://antxiko.github.io/KonamisSoccer-disassembly/) | 23 | 232 | `pinta_guion_de_tiles` (0x4415) = `escribe_un_rotulo` |
+| [Konami's Ping Pong](https://antxiko.github.io/KonamisPingPong-disassembly/) | 21 | 243 | `teclado_del_jugador_1` (0x44D4) = `lee_teclado_1` |
+| [Pippols](https://antxiko.github.io/Pippols-disassembly/) | 20 | 229 | `mandato_de_pista_larga` (0x4D13) = `PISTA_MANDOS` |
+| [Hyper Rally](https://antxiko.github.io/HyperRally-disassembly/) | 19 | 191 | `manejador_de_interrupcion` (0x4019) = `INT` |
+| [Nemesis / Gradius](https://antxiko.github.io/Nemesis-disassembly/) | 19 | 207 | `descomprime_a_vram` (0x4442) = `descomprime_con_destino` |
+| [Road Fighter](https://antxiko.github.io/RoadFighter-disassembly/) | 19 | 215 | `descomprime_a_vram` (0x4442) = `descomprime_con_destino_dentro` |
+| [King's Valley](https://antxiko.github.io/KingsValley-disassembly/) | 17 | 237 | `mandato_de_pista_larga` (0x4D13) = `procesa_comando_de_control` |
+
+The whole matrix, the 58 cartridges against each other, is on
+[The routines](https://antxiko.github.io/MSX-disassembly-database/THE-ROUTINES.html) in the series database, along
+with the method and the program that measures it.
