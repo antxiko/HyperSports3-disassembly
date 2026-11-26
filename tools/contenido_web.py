@@ -14,150 +14,6 @@ Todas las cifras de aqui estan medidas sobre este cartucho, con las
 herramientas de tools/, y no copiadas de ningun otro proyecto.
 """
 
-HALLAZGOS = {
-    "es": [
-        ("Los records del mundo viven en la RAM, y por eso se pueden batir",
-         "<p>Los doce bytes que INIT copia de <code>0x40CF</code> a "
-         "<code>0xE053</code> son las cuatro marcas a batir: <b>1'45\"34</b> en "
-         "el ciclismo, <b>17,97 m</b> en el triple salto, <b>100 puntos</b> en "
-         "el curling y <b>5,90 m</b> en la pertiga. Son los unicos valores de "
-         "toda la RAM de trabajo que no arrancan a cero.</p>"
-         "<p>Estan en RAM y no en ROM porque el juego los <b>sobrescribe</b>: "
-         "<code>0x93D1</code> mete el tiempo del ciclista encima del record en "
-         "cuanto se mejora. La ROM no guarda ningun record: guarda el valor de "
-         "salida, y a partir de ahi la marca a batir es la del jugador.</p>"),
-
-        ("La demostracion es una partida GRABADA",
-         "<p>La demostracion no la juega una maquina: la reproduce. Cada prueba "
-         "tiene su cinta de mandos guardada en la ROM y el bucle la va soltando "
-         "fotograma a fotograma como si fuera el mando. Por eso la "
-         "demostracion hace siempre exactamente lo mismo, con las mismas "
-         "marcas.</p>"
-         "<p>Y hay una excepcion que se nota: <b>el ciclismo no tiene "
-         "grabacion</b>. Ahi el rival se mueve con <code>ld a,r</code> -el "
-         "registro de refresco de la DRAM, que va subiendo con cada "
-         "instruccion- usado como dado. Es la unica prueba en la que la "
-         "demostracion no sale igual dos veces.</p>"),
-
-        ("Seno y coseno de verdad, en un cartucho de deportes",
-         "<p>La tabla de <code>0x7346</code> no es una curva a ojo: son "
-         "<b>noventa grados de seno</b>, un byte por grado, con el 0xFF en el "
-         "noventa. Con ella y un desplazamiento de un cuarto de vuelta salen "
-         "las dos componentes de cualquier angulo.</p>"
-         "<p>Y en el curling ni siquiera se calcula el angulo: las dos curvas "
-         "de la piedra <b>normalizan el vector</b> -lo dividen por su modulo "
-         "aproximado- y se quedan con las dos componentes. La piedra sale "
-         "recta sin que el cartucho sepa nunca cuantos grados lleva.</p>"),
-
-        ("La tabla de periodos tiene DOCE valores, no diez",
-         "<p>La tabla de periodos del sonido parecia tener diez entradas y "
-         "sobraban dos indices que nadie sabia de donde salian. Los dos que "
-         "faltaban estan <b>escondidos en la entrada [0] de la tabla de "
-         "pistas</b>, la que se daba por muerta porque ninguna pista la usa: "
-         "sus dos bytes son la continuacion de la tabla de al lado.</p>"
-         "<p>Es el mismo truco que el de la tabla de listones de la pertiga, "
-         "apuntada <b>dos bytes por debajo</b> para que el indice empiece en "
-         "uno en vez de en cero. Dos bytes ahorrados, dos veces.</p>"),
-
-        ("Tres trucos de desplazamiento distintos, uno por prueba",
-         "<p>Las cuatro pruebas mueven la pantalla, y ninguna lo hace igual:</p>"
-         "<p>El <b>ciclismo</b> no tiene el circuito en la VRAM. Vive en dos "
-         "ventanas de la RAM -<code>0xE140</code> y <code>0xE260</code>, nueve "
-         "filas de treinta y dos casillas- que se desplazan una columna por "
-         "fotograma y se vuelcan enteras. Y el ciclista tampoco es un sprite: "
-         "son <b>cuatro casillas</b> de la tabla de patrones, con <b>ocho "
-         "copias del dibujo corridas un pixel cada una</b> generadas al "
-         "arrancar la prueba rotando los bits.</p>"
-         "<p>El <b>salto</b> -triple y pertiga- guarda la pista dos veces, en "
-         "su sitio y corrida cuatro pixeles, y alterna: por eso se mueve de "
-         "medio tile en medio tile. El corrimiento se hace en la RAM, con "
-         "<code>sla</code> y <code>rl</code> encadenados sobre doce tiles "
-         "seguidos.</p>"
-         "<p>Y el <b>curling</b> no guarda media pista: la mitad derecha del "
-         "hielo esta <b>espejada a mano</b>, bit a bit, al montarla.</p>"),
-
-        ("La marca oculta de Konami, tambien aqui",
-         "<p>Los ultimos dieciseis bytes del cartucho -<code>0xBFF0</code> a "
-         "<code>0xBFFF</code>- llevan el titulo del juego en <b>katakana y del "
-         "reves</b>: ハイパースポーツ3, su longitud (0x0D), el <b>0x33</b> del "
-         "RC-733 y un 0xAA que cierra. <b>No lo lee nadie</b>: no hay una sola "
-         "instruccion del cartucho que apunte ahi.</p>"
-         "<p>La marca la descubrio <b>Manuel Pazos</b>, y esta en muchos de los "
-         "cartuchos de Konami de estos anos. Aqui esta entera y cuadra con el "
-         "numero de catalogo.</p>"),
-    ],
-    "en": [
-        ("The world records live in RAM, which is why they can be beaten",
-         "<p>The twelve bytes INIT copies from <code>0x40CF</code> to "
-         "<code>0xE053</code> are the four marks to beat: <b>1'45\"34</b> for "
-         "cycling, <b>17.97 m</b> for the triple jump, <b>100 points</b> for "
-         "curling and <b>5.90 m</b> for the pole vault. They are the only "
-         "values in the whole work RAM that do not start at zero.</p>"
-         "<p>They sit in RAM rather than ROM because the game <b>overwrites "
-         "them</b>: <code>0x93D1</code> writes the cyclist's time straight over "
-         "the record as soon as it is improved. The ROM holds no record at all: "
-         "it holds a starting value, and from then on the mark to beat is the "
-         "player's own.</p>"),
-
-        ("The demo is a RECORDED game",
-         "<p>The demo is not played by a machine, it is replayed. Each event "
-         "has its own tape of controller readings stored in ROM, and the loop "
-         "feeds it frame by frame as if it were the joystick. That is why the "
-         "demo always does exactly the same thing, down to the marks.</p>"
-         "<p>And there is one exception you can see: <b>cycling has no "
-         "recording</b>. There the rival moves off <code>ld a,r</code> -the "
-         "DRAM refresh register, which climbs with every instruction- used as a "
-         "die. It is the only event whose demo never comes out the same "
-         "twice.</p>"),
-
-        ("Real sine and cosine, in a sports cartridge",
-         "<p>The table at <code>0x7346</code> is not a curve drawn by eye: it "
-         "is <b>ninety degrees of sine</b>, one byte per degree, with 0xFF at "
-         "ninety. With it and a quarter-turn offset you get both components of "
-         "any angle.</p>"
-         "<p>And in curling the angle is never worked out at all: the stone's "
-         "two curves <b>normalise the vector</b> -divide it by its approximate "
-         "modulus- and keep the two components. The stone travels straight "
-         "without the cartridge ever knowing how many degrees it is on.</p>"),
-
-        ("The period table has TWELVE values, not ten",
-         "<p>The sound period table looked like it had ten entries, and two "
-         "indices were left over that nobody could place. The two missing ones "
-         "are <b>hidden inside entry [0] of the track table</b>, the one "
-         "written off as dead because no track uses it: its two bytes are the "
-         "continuation of the table next door.</p>"
-         "<p>It is the same trick as the pole vault bar table, pointed at "
-         "<b>two bytes low</b> so the index can start at one instead of zero. "
-         "Two bytes saved, twice.</p>"),
-
-        ("Three different scrolling tricks, one per event",
-         "<p>All four events move the screen, and no two do it the same way:</p>"
-         "<p><b>Cycling</b> does not keep the circuit in VRAM at all. It lives "
-         "in two RAM windows -<code>0xE140</code> and <code>0xE260</code>, nine "
-         "rows of thirty-two tiles- that shift one column per frame and are "
-         "dumped whole. And the cyclist is not a sprite either: he is <b>four "
-         "tiles</b> from the pattern table, with <b>eight copies of the drawing "
-         "each shifted one pixel</b>, generated when the event starts by "
-         "rotating the bits.</p>"
-         "<p>The <b>jumps</b> -triple and pole vault- store the track twice, in "
-         "place and shifted four pixels, and alternate: that is why it moves "
-         "half a tile at a time. The shifting is done in RAM, with chained "
-         "<code>sla</code> and <code>rl</code> across twelve consecutive "
-         "tiles.</p>"
-         "<p>And <b>curling</b> does not store half a rink: the right half of "
-         "the ice is <b>mirrored by hand</b>, bit by bit, as it is built.</p>"),
-
-        ("Konami's hidden mark, here too",
-         "<p>The last sixteen bytes of the cartridge -<code>0xBFF0</code> to "
-         "<code>0xBFFF</code>- carry the game's title in <b>katakana, "
-         "backwards</b>: ハイパースポーツ3, its length (0x0D), the <b>0x33</b> "
-         "of RC-733 and an 0xAA to close. <b>Nothing reads it</b>: not one "
-         "instruction in the cartridge points there.</p>"
-         "<p>The mark was discovered by <b>Manuel Pazos</b>, and it is in many "
-         "of Konami's cartridges from these years. Here it is complete and it "
-         "matches the catalogue number.</p>"),
-    ],
-}
 
 GALERIA = [
     ("rotulo.png",
@@ -269,3 +125,85 @@ GALERIA = [
      "0x21. That is why the game's labels read as a string of odd bytes until "
      "you translate them."),
 ]
+
+NOMBRE = 'Hyper Sports 3'
+
+ANIO = 1985
+
+REPOSITORIO = 'https://github.com/antxiko/HyperSports3-disassembly'
+CODIGO = 14410
+COMENTARIOS = 2529
+DATOS = 18358
+DENSIDAD = '34,5'
+DENSIDAD_EN = '34.5'
+ESTILO = '\n:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;\n  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}\n@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;\n  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}\n:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;\n  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}\n:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;\n  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;\n  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}\n.w{max-width:1120px;margin:0 auto}\n.n{max-width:68ch}\nh1,h2,h3,h4{font-weight:400;text-wrap:balance}\na{color:var(--cyan)}\nimg{image-rendering:pixelated;max-width:100%;height:auto;display:block}\nheader.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;\n  padding:4rem 0 2rem;text-align:center}\nheader.top img{width:min(100%,642px)}\n.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}\n.claim b{color:var(--tinta);font-weight:400}\n.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;\n  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);\n  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}\n.ficha b{color:var(--rojo);font-weight:400}\nnav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;\n  font-size:12px;letter-spacing:.08em;text-transform:uppercase}\nnav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}\nnav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}\nnav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);\n  margin-bottom:1rem}\nsection{margin-top:4.5rem;scroll-margin-top:1rem}\nsection>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;\n  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}\n.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);\n  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}\n.cifra{background:var(--panel);padding:1.1rem}\n.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;\n  font-variant-numeric:tabular-nums;line-height:1.2}\n.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}\n.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}\n.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}\n.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}\n.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}\n.hall p{margin:0 0 1rem}\npre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;\n  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}\n.par{display:grid;gap:1.25rem;grid-template-columns:1fr}\n@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}\n.par figure{margin:0}\ntable{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;\n  overflow-x:auto}\nth,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}\nth{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}\ntd.num{font-variant-numeric:tabular-nums;color:var(--oro)}\n.nivel{margin-top:2rem}\n.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}\n.nivel em{color:var(--cyan);font-style:normal}\n.sep{color:var(--suave);margin:0 .6rem}\n.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}\n.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}\n.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;\n  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}\n.dir{font-variant-numeric:tabular-nums;color:var(--verde)}\nfooter{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);\n  color:var(--suave);font-size:12px}\n\n/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un\n   100% mal leido hace mas dano que no ponerlo. */\n.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;\n  padding:1rem 1.2rem;max-width:900px;border-radius:4px}\n.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}\n.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));\n  gap:1.5rem;margin:1.5rem 0}\n.galeria figure{margin:0}\n.galeria img{width:100%;height:auto;image-rendering:pixelated;\n  border:1px solid var(--linea);border-radius:3px}\n.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}\naudio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}\n'
+INSTRUCCIONES = 7328
+RUTINAS = 931
+
+EDITOR = 'Konami'
+
+PORTADA = {
+    'es': dict(
+        titulo='Hyper Sports 3 - desensamblado comentado',
+        claim='Cuatro pruebas y cuatro maneras distintas de mover la pantalla: un circuito que <b>no esta en la VRAM</b> sino en dos ventanas de la RAM, una pista guardada dos veces para moverse medio tile cada vez, medio campo de hielo <b>espejado a mano</b> y un ciclista que no es un sprite sino cuatro casillas con ocho copias corridas un pixel. Y una demostracion que no la juega nadie: esta grabada.',
+        ficha=['Konami - <b>(c) Konami 1985</b>', 'Cartucho <b>RC-733</b>, 32 KB', 'MSX1 - <b>paginas 1 y 2</b>', 'Volcado <b>247a1476...</b>'],
+        h_num='El cartucho en cifras',
+        cifras=[('100 %', 'del binario explicado'), ('931', 'rutinas con nombre'), ('34,5 %', 'del listado comentado'), ('14.410', 'bytes de codigo'), ('18.358', 'bytes de datos'), ('0', 'bytes sin identificar')],
+        pie_leg='Esto es trabajo de documentacion y preservacion: el codigo y los graficos siguen siendo de sus autores y de Konami, y la imagen del cartucho no se distribuye.',
+        aviso='<b>Aqui no hay ninguna captura.</b> Todas las imagenes estan <b>dibujadas desde los bytes de la ROM</b>, ejecutando en Python el descompresor, el motor de figuras y el interprete de rotulos que corre el Z80, y <b>cotejadas byte a byte contra la VRAM de openMSX</b>: las cinco pantallas dan cero diferencias en color, patrones y patrones de sprite. El listado y las cifras se reproducen con <code>make</code>, y el reensamblado devuelve la ROM <b>byte a byte</b>.',
+    ),
+    'en': dict(
+        titulo='Hyper Sports 3 - a commented disassembly',
+        claim='Four events and four different ways of moving the screen: a circuit that is <b>not in VRAM</b> but in two RAM windows, a runway stored twice so it can move half a tile at a time, half a sheet of ice <b>mirrored by hand</b>, and a cyclist who is not a sprite but four tiles with eight one-pixel-shifted copies. Plus a demo nobody plays: it is a recording.',
+        ficha=['Konami - <b>(c) Konami 1985</b>', 'An <b>RC-733</b> 32 KB cartridge', 'MSX1 - <b>pages 1 and 2</b>', 'Dump <b>247a1476...</b>'],
+        h_num='The cartridge in numbers',
+        cifras=[('100%', 'of the binary explained'), ('931', 'named routines'), ('34.5%', 'of the listing commented'), ('14,410', 'bytes of code'), ('18,358', 'bytes of data'), ('0', 'bytes unidentified')],
+        pie_leg='This is documentation and preservation work: the code and artwork still belong to their authors and to Konami, and the cartridge image is not distributed.',
+        aviso="<b>Not one capture here.</b> Every picture is <b>drawn from the bytes of the ROM</b>, by running in Python the same decompressor, figure engine and label interpreter the Z80 runs, and then <b>checked byte for byte against openMSX's VRAM</b>: all five screens come out with zero differences in colour, patterns and sprite patterns. The listing and the numbers are reproducible with <code>make</code>, and reassembling gives back the ROM <b>byte for byte</b>.",
+    ),
+}
+
+# La portada: las cifras y el pie tal como estaban
+for _i, _c in {'es': ([('100 %', 'del binario explicado'), ('931', 'rutinas con nombre'), ('34,5 %', 'del listado comentado'), ('14.410', 'bytes de codigo'), ('18.358', 'bytes de datos'), ('0', 'bytes sin identificar')], 'El cartucho en cifras', 'Esto es trabajo de documentacion y preservacion: el codigo y los graficos siguen siendo de sus autores y de Konami, y la imagen del cartucho no se distribuye.'), 'en': ([('100%', 'of the binary explained'), ('931', 'named routines'), ('34.5%', 'of the listing commented'), ('14,410', 'bytes of code'), ('18,358', 'bytes of data'), ('0', 'bytes unidentified')], 'The cartridge in numbers', 'This is documentation and preservation work: the code and artwork still belong to their authors and to Konami, and the cartridge image is not distributed.')}.items():
+    PORTADA[_i]["cifras"] = _c[0]
+    PORTADA[_i]["h_num"] = _c[1]
+    PORTADA[_i]["pie_leg"] = _c[2]
+PORTADA['es']['aviso'] = '<b>Aqui no hay ninguna captura.</b> Todas las imagenes estan <b>dibujadas desde los bytes de la ROM</b>, ejecutando en Python el descompresor, el motor de figuras y el interprete de rotulos que corre el Z80, y <b>cotejadas byte a byte contra la VRAM de openMSX</b>: las cinco pantallas dan cero diferencias en color, patrones y patrones de sprite. El listado y las cifras se reproducen con <code>make</code>, y el reensamblado devuelve la ROM <b>byte a byte</b>.'
+PORTADA['en']['aviso'] = "<b>Not one capture here.</b> Every picture is <b>drawn from the bytes of the ROM</b>, by running in Python the same decompressor, figure engine and label interpreter the Z80 runs, and then <b>checked byte for byte against openMSX's VRAM</b>: all five screens come out with zero differences in colour, patterns and sprite patterns. The listing and the numbers are reproducible with <code>make</code>, and reassembling gives back the ROM <b>byte for byte</b>."
+
+PAGINAS = [
+    [('THE-GAME.html', 'EL-JUEGO.html', 'The game', 'El juego',
+      'what the game is and how it plays',
+      'qu&eacute; es el juego y c&oacute;mo se juega'),
+     ('THE-PICTURES.html', 'LAS-IMAGENES.html', 'What the cartridge draws', 'Lo que el cartucho dibuja',
+      'every picture drawn from the ROM, with its caption',
+      'todas las im&aacute;genes dibujadas desde la ROM, con su pie'),
+     ('THE-MUSIC.html', 'LA-MUSICA.html', 'The music', 'La m&#250;sica',
+      'the tunes, from its own sound engine',
+      'las m&uacute;sicas, de su propio motor de sonido')],
+    [('CURIOSITIES.html', 'CURIOSIDADES.html', 'Curiosities', 'Curiosidades',
+      'what turned up when taking it apart, and what is still open',
+      'lo que apareci&oacute; al desmontarlo y lo que queda abierto')],
+    [('UNDER-THE-HOOD.html', 'POR-DENTRO.html', 'Under the hood', 'Por dentro',
+      'getting started, the cartridge, the code and the emulator',
+      'empezar, el cartucho, el c&oacute;digo y el emulador')],
+]
+
+VIEJAS = {
+    'FINDINGS.html': 'CURIOSITIES.html',
+    'HALLAZGOS.html': 'CURIOSIDADES.html',
+    'GETTING-STARTED.html': 'UNDER-THE-HOOD.html',
+    'EMPEZAR.html': 'POR-DENTRO.html',
+    'IN-THE-EMULATOR.html': 'UNDER-THE-HOOD.html',
+    'EN-EL-EMULADOR.html': 'POR-DENTRO.html',
+    'OPEN-QUESTIONS.html': 'CURIOSITIES.html',
+    'PREGUNTAS-ABIERTAS.html': 'CURIOSIDADES.html',
+    'THE-CARTRIDGE.html': 'UNDER-THE-HOOD.html',
+    'EL-CARTUCHO.html': 'POR-DENTRO.html',
+    'THE-CODE.html': 'UNDER-THE-HOOD.html',
+    'EL-CODIGO.html': 'POR-DENTRO.html',
+}
+
+LOGOTIPO = 'rotulo.png'
+
+PIE_LEGAL = {'es': '<em>Hyper Sports 3</em> lo publico Konami para MSX en 1985; su numero de catalogo es RC-733 y son 32 KB. Todos los derechos sobre el juego siguen siendo de sus titulares. Este trabajo es de preservacion, estudio y documentacion, y la imagen del cartucho no se distribuye.', 'en': '<em>Hyper Sports 3</em> was published by Konami for the MSX in 1985; its catalogue number is RC-733 and it is 32 KB. All rights in the game remain with their holders. This is preservation, study and documentation work, and the cartridge image is not distributed.'}

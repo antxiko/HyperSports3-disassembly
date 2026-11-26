@@ -642,14 +642,14 @@ class TestWeb(unittest.TestCase):
         Es la comprobacion que caza que se hayan quedado las del juego
         anterior: dos numeros copiados suman otra cosa.
         """
-        import make_web
+        import contenido_web as make_web
         self.assertEqual(make_web.CODIGO + make_web.DATOS, FIN - ORG,
                          "%d + %d no dan los 32768 del cartucho"
                          % (make_web.CODIGO, make_web.DATOS))
 
     def test_las_cifras_de_la_portada_son_las_del_listado(self):
         """Rutinas, instrucciones y comentarios, contados sobre el arbol."""
-        import make_web
+        import contenido_web as make_web
         bloques = bloques_del_listado(lee(ASM).splitlines())
         self.assertEqual(make_web.RUTINAS, len(bloques))
         self.assertEqual(make_web.INSTRUCCIONES, sum(b[2] for b in bloques))
@@ -663,19 +663,18 @@ class TestWeb(unittest.TestCase):
         self.assertEqual(faltan, [], "faltan imagenes: %s" % " ".join(faltan))
 
     def test_las_paginas_del_contrato_estan_en_los_dos_idiomas(self):
-        """Siete por idioma, y las dos portadas."""
-        en = ["GETTING-STARTED", "THE-GAME", "THE-CARTRIDGE", "THE-CODE",
-              "FINDINGS", "IN-THE-EMULATOR", "OPEN-QUESTIONS"]
-        es = ["EMPEZAR", "EL-JUEGO", "EL-CARTUCHO", "EL-CODIGO", "HALLAZGOS",
-              "EN-EL-EMULADOR", "PREGUNTAS-ABIERTAS"]
-        faltan = [p for p in
-                  [os.path.join(DOCS, "index.html"),
-                   os.path.join(DOCS, "es", "index.html")]
-                  + [os.path.join(DOCS, x + ".html") for x in en]
-                  + [os.path.join(DOCS, "es", x + ".html") for x in es]
-                  if not os.path.exists(p)]
-        self.assertEqual(faltan, [], "faltan paginas: %s" % " ".join(faltan))
-
+        """Las paginas de contenido_web.PAGINAS, en un .md por idioma."""
+        import sys
+        _R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        DOCS = os.path.join(_R, "docs")
+        sys.path.insert(0, os.path.join(_R, "tools"))
+        import contenido_web as _C
+        for b in _C.PAGINAS:
+            for p in b:
+                self.assertTrue(os.path.exists(os.path.join(DOCS, p[0][:-5] + ".md")), p[0])
+                self.assertTrue(os.path.exists(os.path.join(DOCS, "es", p[1][:-5] + ".md")), p[1])
+        for carpeta in (DOCS, os.path.join(DOCS, "es")):
+            self.assertTrue(os.path.exists(os.path.join(carpeta, "index.html")))
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The game — Hyper Sports 3 (Konami, 1985)</title>
+<title>{{ page.title }} — Hyper Sports 3 (Konami, 1985)</title>
 <style>
 :root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
   --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
@@ -82,28 +82,6 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
 .galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
 audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
 </style>
-<div class="w"><nav class="top"><a href="index.html">Home</a><a href="GETTING-STARTED.html">Start</a><a href="THE-GAME.html" style=color:var(--tinta)>The game</a><a href="THE-CARTRIDGE.html">The cartridge</a><a href="THE-CODE.html">The code</a><a href="THE-MUSIC.html">The music</a><a href="FINDINGS.html">Findings</a><a href="IN-THE-EMULATOR.html">In the emulator</a><a href="OPEN-QUESTIONS.html">Open questions</a><a href="es/EL-JUEGO.html" style="margin-left:auto;color:var(--oro)">Castellano</a></nav>
-<h1 id="the-game">The game</h1>
-<p><em>Hyper Sports 3</em> is from 1985 and it is <b>four events</b>, in this order:</p>
-<table><tr><th>(0xE06A) &amp; 3</th><th>event</th><th>label</th><th>starting mark</th></tr><tr><td>0</td><td>cycling</td><td><code>CYCLING</code></td><td>1&#x27;45&quot;34</td></tr><tr><td>1</td><td>triple jump</td><td><code>TRIPLE JUMP</code></td><td>17.97 m</td></tr><tr><td>2</td><td>curling</td><td><code>CURLING</code></td><td>100 points</td></tr><tr><td>3</td><td>pole vault</td><td><code>POLE VAULT</code></td><td>5.90 m</td></tr></table>
-<p>The order is not guesswork: it is what the table at <code>0x5A90</code> says, the one the code at <code>0x5913</code> indexes with <code>(0xE06A) &amp; 3</code>. And that same index picks each event&#x27;s engine in the table at <code>0x5548</code>. Something turns up there you cannot see while playing: <b>the triple jump and the pole vault share an engine</b>, both enter through <code>0x5550</code>. Cycling and curling go to places of their own.</p>
-<p><img src="imagenes/ciclismo.png" alt="Cycling"></p>
-<h2 id="cycling">Cycling</h2>
-<p>The event that departs most from the norm. <b>The circuit is not in VRAM.</b> It lives in two RAM windows —<code>0xE140</code> and <code>0xE260</code>, nine rows of thirty-two tiles each—, shifts one column per frame and is dumped whole to the screen.</p>
-<p>And the cyclist is not a sprite either: he is <b>four tiles</b> from the pattern table. So that tiles can move pixel by pixel, <code>0x9CC7</code> generates <b>eight copies of the drawing, each shifted one pixel</b>, when the event starts, by rotating the bits and feeding ones in from the left to get the mask for free. On top of those four tiles go five sprites, which are the rider.</p>
-<p>In each player&#x27;s window you can see the other one, drawn with six tiles instead of four, sixteen rows higher up.</p>
-<p><img src="imagenes/triple-salto.png" alt="The triple jump"></p>
-<h2 id="the-triple-jump-and-the-pole-vault">The triple jump and the pole vault</h2>
-<p>They share a screen and an engine; only the bar and the length of the runway change. The runway is stored <b>twice</b>, in place and shifted four pixels, and the game alternates between them: that is why it moves half a tile at a time. The shifting is done in RAM, with chained <code>sla</code> and <code>rl</code> across twelve consecutive tiles.</p>
-<p>The marks for both events sit in BCD at <code>0x757D</code>: eight for the triple jump, from 13.00 to 20.00 m, and ten for the pole vault, from 5.65 to 5.94. The sixth triple jump bar, <b>17.89 m</b>, was Joao Carlos de Oliveira&#x27;s world record.</p>
-<p><img src="imagenes/pertiga.png" alt="The pole vault"></p>
-<p>The athlete is not a sprite, he is <b>two to seven 16x16 sprites</b> placed side by side, and their patterns are <b>not sitting in VRAM beforehand</b>: they are decompressed there on every frame. That is how the cartridge can hold hundreds of poses that would never fit at once in the 2 KB of sprite patterns.</p>
-<p>On the pole vault run-up the athlete does not even come out of a figure table: he is composed from <b>two different blocks</b> —three pieces from <code>0x6E15</code> and whatever <code>0x6B6A</code> brings— plus the sprite for the pole tip and the twelve tiles of the pole itself.</p>
-<p><img src="imagenes/curling.png" alt="Curling"></p>
-<h2 id="curling">Curling</h2>
-<p>The heaviest of the four. The right half of the ice is <b>stored nowhere</b>: it is mirrored by hand, bit by bit, as the screen is built. The house rings are drawn by a clipped-rectangle routine that takes the screen&#x27;s scroll into account, and at the start they fall outside the view.</p>
-<p>And the stone is not steered with angles: the two curves that move it <b>normalise the vector</b> —divide it by its approximate modulus— and keep the two components.</p>
-<h2 id="the-demo">The demo</h2>
-<p>Nobody plays it. <b>It is a recording</b>: each event has its own tape of controller readings stored in ROM, and the loop feeds it frame by frame as if it were the joystick. That is why the demo always does exactly the same thing.</p>
-<p>The exception is cycling, which has no recording: there the rival moves off <code>ld a,r</code> —the DRAM refresh register— used as a die.</p>
+<div class="w"><nav class="top"><a href="index.html"{% if page.name == "index.md" %} style=color:var(--tinta){% endif %}>Home</a><span style="opacity:.35">|</span><a href="THE-GAME.html"{% if page.name == "THE-GAME.md" %} style=color:var(--tinta){% endif %}>The game</a><a href="THE-PICTURES.html"{% if page.name == "THE-PICTURES.md" %} style=color:var(--tinta){% endif %}>What the cartridge draws</a><a href="THE-MUSIC.html"{% if page.name == "THE-MUSIC.md" %} style=color:var(--tinta){% endif %}>The music</a><span style="opacity:.35">|</span><a href="CURIOSITIES.html"{% if page.name == "CURIOSITIES.md" %} style=color:var(--tinta){% endif %}>Curiosities</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html"{% if page.name == "UNDER-THE-HOOD.md" %} style=color:var(--tinta){% endif %}>Under the hood</a><a href="es/{% case page.name %}{% when "THE-GAME.md" %}EL-JUEGO.html{% when "THE-PICTURES.md" %}LAS-IMAGENES.html{% when "THE-MUSIC.md" %}LA-MUSICA.html{% when "CURIOSITIES.md" %}CURIOSIDADES.html{% when "UNDER-THE-HOOD.md" %}POR-DENTRO.html{% else %}index.html{% endcase %}" style="margin-left:auto;color:var(--oro)">Castellano</a></nav>
+{{ content }}
 <footer><p><em>Hyper Sports 3</em> was published by Konami for the MSX in 1985; its catalogue number is RC-733 and it is 32 KB. All rights in the game remain with their holders. This is preservation, study and documentation work, and the cartridge image is not distributed.</p></footer></div>
